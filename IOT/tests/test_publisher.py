@@ -87,6 +87,14 @@ class PublisherTests(unittest.TestCase):
         self.assertEqual(json.loads(body), {"temp": -100.0, "humidity": -1.0})
         pika.BlockingConnection.return_value.close.assert_called_once()
 
+    def test_upstream_username_overrides_compose_and_legacy_names(self):
+        environment = {"RABBITMQ_USERNAME": "publisher", "RABBITMQ_USER": "old",
+                       "RABBITMQ_DEFAULT_USER": "compose", "RABBITMQ_PASSWORD": "fixture-only"}
+        module, _, pika = load_publisher(environment)
+        with patch.dict(os.environ, environment, clear=True):
+            module.Publisher()
+        pika.PlainCredentials.assert_called_once_with("publisher", "fixture-only")
+
     def test_explicit_settings_reach_connection(self):
         environment = {
             "RABBITMQ_HOST": "broker.example.invalid",

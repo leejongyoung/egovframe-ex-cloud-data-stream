@@ -6,7 +6,7 @@ if [[ ${1:-} != work || ${2:-} != main ]]; then
   echo 'usage: scripts/open_upstream_pr.sh work main --pr NUMBER --issue NUMBER --title TITLE [--publish]' >&2
   exit 2
 fi
-revision=4b1a7b774dd30bb1f3203733e887090ff9a41a4a
+revision=78762e52ac5e2978719599792e076b41e6429531
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 for file in submission_policy.py submit_upstream.py; do
