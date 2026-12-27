@@ -20,15 +20,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: leejongyoung/egovframe-docs
-          ref: fc147f6aae6c295bfa6f26d7b871beb86c4047ea
+          ref: 4b1a7b774dd30bb1f3203733e887090ff9a41a4a
           sparse-checkout: |
             /scripts/fork_github.py
             /scripts/monitor_upstream_prs.py
+            /scripts/submission_policy.py
           sparse-checkout-cone-mode: false
           persist-credentials: false
-      - name: Update fork PR monitor
+      - name: Update fork PR monitor and audit submission heads and files
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           UPSTREAM_REPOSITORY: eGovFramework/egovframe-ex-cloud-data-stream
           MONITOR_ISSUE: '4'
-        run: python3 scripts/monitor_upstream_prs.py --publish --monitor-only
+        run: python3 scripts/monitor_upstream_prs.py --publish
