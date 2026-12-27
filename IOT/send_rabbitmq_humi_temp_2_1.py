@@ -2,8 +2,8 @@
 
 import os
 
-import Adafruit_DHT      # 라이브러리 불러오기
-import pika # AMQP 라이브러리
+import Adafruit_DHT  # 온습도 센서 라이브러리
+import pika          # AMQP 클라이언트
 
 class Publisher:
     def __init__(self):
@@ -15,7 +15,8 @@ class Publisher:
         if not 1 <= self.__port <= 65535:
             raise ValueError('RABBITMQ_PORT must be an integer between 1 and 65535')
         self.__vhost = os.environ.get('RABBITMQ_VHOST', 'egov')
-        username = os.environ.get('RABBITMQ_USER') or os.environ.get('RABBITMQ_DEFAULT_USER', 'guest')
+        username = (os.environ.get('RABBITMQ_USERNAME') or os.environ.get('RABBITMQ_USER')
+                    or os.environ.get('RABBITMQ_DEFAULT_USER', 'guest'))
         password = os.environ.get('RABBITMQ_PASSWORD') or os.environ.get('RABBITMQ_DEFAULT_PASS')
         if not password:
             raise ValueError('Set RABBITMQ_PASSWORD or RABBITMQ_DEFAULT_PASS before publishing')
@@ -26,20 +27,20 @@ class Publisher:
 
     def main(self):
     
-        sensor = Adafruit_DHT.DHT22     #  sensor 객체 생성 
-        pin = 4                        # Data핀의 GPIO핀 넘버
+        sensor = Adafruit_DHT.DHT22
+        pin = 4  # Data 핀의 GPIO 번호
 
-        humidity, temperature = Adafruit_DHT.read_retry(sensor, pin)   # 센서 객체에서 센서 값(ㅇ노도, 습도) 읽기
+        humidity, temperature = Adafruit_DHT.read_retry(sensor, pin)  # 습도, 온도 측정
         result = ''
   
-        if humidity is not None and temperature is not None:   #습도 및 온도 값이 모두 제대로 읽혔다면 
+        if humidity is not None and temperature is not None:
             result = '{{ "temp":{0:0.1f} , "humidity":{1:0.1f} }}'.format(temperature, humidity)
-            print('Temp={0:0.1f}*C  Humidity={1:0.1f}%'.format(temperature, humidity))  # 온도, 습도 순으로 표시
-        else:                                                  # 에러가 생겼다면 
+            print('Temp={0:0.1f}*C  Humidity={1:0.1f}%'.format(temperature, humidity))
+        else:  # 측정 실패 시 오류 표시값 전송
             result = '{"temp":-100.0 , "humidity": -1.0}'
-            print('Failed to get reading. Try again!')        #  에러 표시
+            print('Failed to get reading. Try again!')
 
-        print(result)  # 온도, 습도 순으로 표시
+        print(result)
     
         conn = pika.BlockingConnection(pika.ConnectionParameters(self.__url, self.__port, self.__vhost, self.__cred))
         chan = conn.channel()

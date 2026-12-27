@@ -2,14 +2,16 @@ package egovframework.webflux.config;
 
 import org.springframework.beans.BeansException;
 import org.springframework.context.ApplicationContext;
+import org.springframework.context.ApplicationContextAware;
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.support.MessageSourceAccessor;
 import org.springframework.context.support.ResourceBundleMessageSource;
+import org.springframework.web.reactive.config.EnableWebFlux;
 import org.springframework.web.reactive.config.ResourceHandlerRegistry;
 import org.springframework.web.reactive.config.ViewResolverRegistry;
-import org.springframework.web.reactive.config.WebFluxConfigurationSupport;
+import org.springframework.web.reactive.config.WebFluxConfigurer;
 import org.thymeleaf.spring6.ISpringWebFluxTemplateEngine;
 import org.thymeleaf.spring6.SpringWebFluxTemplateEngine;
 import org.thymeleaf.spring6.templateresolver.SpringResourceTemplateResolver;
@@ -17,8 +19,15 @@ import org.thymeleaf.spring6.view.reactive.ThymeleafReactiveViewResolver;
 import org.thymeleaf.templatemode.TemplateMode;
 import org.thymeleaf.templateresolver.ITemplateResolver;
 
+/**
+ * WebFlux 설정 (메시지, Thymeleaf 뷰, 정적 리소스)
+ * <p>
+ * WebFluxConfigurationSupport 를 직접 상속하면 다른 WebFluxConfigurer(springdoc Swagger UI 리소스 핸들러 등)가
+ * 적용되지 않으므로 @EnableWebFlux 와 WebFluxConfigurer 로 구성한다.
+ */
 @Configuration
-public class EgovWebConfig extends WebFluxConfigurationSupport {
+@EnableWebFlux
+public class EgovWebConfig implements WebFluxConfigurer, ApplicationContextAware {
 
     private ApplicationContext applicationContext;
 
@@ -28,7 +37,7 @@ public class EgovWebConfig extends WebFluxConfigurationSupport {
     }
 
     @Bean
-    MessageSource messageSource() {
+    public MessageSource messageSource() {
         ResourceBundleMessageSource messageSource = new ResourceBundleMessageSource();
         messageSource.setBasename("messages");
         messageSource.setDefaultEncoding("UTF-8");
@@ -37,12 +46,12 @@ public class EgovWebConfig extends WebFluxConfigurationSupport {
     }
 
     @Bean
-    MessageSourceAccessor messageSourceAccessor() {
+    public MessageSourceAccessor messageSourceAccessor() {
         return new MessageSourceAccessor(messageSource());
     }
 
     @Bean
-    ITemplateResolver thymeleafTemplateResolver() {
+    public ITemplateResolver thymeleafTemplateResolver() {
         final SpringResourceTemplateResolver resolver = new SpringResourceTemplateResolver();
         resolver.setApplicationContext(this.applicationContext);
         resolver.setPrefix("classpath:templates/thymeleaf/");
@@ -54,14 +63,14 @@ public class EgovWebConfig extends WebFluxConfigurationSupport {
     }
 
     @Bean
-    ISpringWebFluxTemplateEngine thymeleafTemplateEngine() {
+    public ISpringWebFluxTemplateEngine thymeleafTemplateEngine() {
         SpringWebFluxTemplateEngine templateEngine = new SpringWebFluxTemplateEngine();
         templateEngine.setTemplateResolver(thymeleafTemplateResolver());
         return templateEngine;
     }
 
     @Bean
-    ThymeleafReactiveViewResolver thymeleafReactiveViewResolver() {
+    public ThymeleafReactiveViewResolver thymeleafReactiveViewResolver() {
         ThymeleafReactiveViewResolver viewResolver = new ThymeleafReactiveViewResolver();
         viewResolver.setTemplateEngine(thymeleafTemplateEngine());
         return viewResolver;
@@ -81,13 +90,5 @@ public class EgovWebConfig extends WebFluxConfigurationSupport {
                 .addResourceLocations("classpath:/META-INF/resources/webjars/")
                 .resourceChain(false);
     }
-/*
-    @Bean
-    public LocalValidatorFactoryBean getValidator() {
-        LocalValidatorFactoryBean factoryBean = new LocalValidatorFactoryBean();
-        factoryBean.setValidationMessageSource(messageSource());
-        return factoryBean;
-    }
-*/
 
 }
