@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: leejongyoung/egovframe-docs
-          ref: 4b1a7b774dd30bb1f3203733e887090ff9a41a4a
+          ref: 78762e52ac5e2978719599792e076b41e6429531
           sparse-checkout: |
             /scripts/fork_github.py
             /scripts/monitor_upstream_prs.py
