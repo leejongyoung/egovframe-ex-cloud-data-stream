@@ -18,6 +18,12 @@ jobs:
       RABBITMQ_HOST: localhost
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: add5cf1b1cfe420ffaab1ca23d9a9520989c19f2
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -39,7 +45,7 @@ jobs:
           docker compose -f DOCKER/rabbitmq/docker-compose.yml up -d
           docker compose -f DOCKER/mongodb/docker-compose.yml up --wait --wait-timeout 120
           docker exec rabbitmq rabbitmqctl await_startup --timeout 90
-          for topic in line-topic db-topic api-topic; do
+          for topic in line-topic db-topic api-topic test-topic; do
             docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 \
               --create --topic "$topic" --partitions 1 --replication-factor 1
           done
@@ -59,3 +65,85 @@ jobs:
       - name: Reject skipped tests
         run: |
           awk '/<skipped/ { print "Skipped test in " FILENAME; exit 1 }' */target/surefire-reports/TEST-*.xml
+      - name: Verify live streams from packaged applications
+        shell: bash
+        run: |
+          export LINE_FILE_PATH="$RUNNER_TEMP/lines.csv"
+          : > "$LINE_FILE_PATH"
+          java -jar ex-egovframe-stream-sub-mongodb/target/egovframe-cloud-stream-sub-mongodb-5.1.0.jar \
+            > subscriber.log 2>&1 &
+          sub=$!
+          trap 'kill "$sub" ${pub:-} ${basic:-} 2>/dev/null || true' EXIT
+          curl -fsS --retry 20 --retry-all-errors --retry-delay 2 --max-time 45 \
+            http://localhost:9002/file_line -o /dev/null
+          java -jar egovframe-cloud-stream-test/target/egovframe-cloud-stream-test-5.1.0.jar > basic.log 2>&1 &
+          basic=$!
+          java -jar ex-egovframe-stream-pub-r2dbc/target/egovframe-cloud-stream-pub-r2dbc-5.1.0.jar \
+            --spring.cloud.stream.bindings.trainApiProducer-out-0.producer.poller.initial-delay=1h \
+            > publisher.log 2>&1 &
+          pub=$!
+          curl -fsS --retry 20 --retry-all-errors --retry-delay 2 --max-time 45 \
+            http://localhost:9001/sample/add -o /dev/null
+          docker exec kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server kafka:29092 \
+            --topic test-topic --from-beginning --max-messages 1 --timeout-ms 30000 | grep -F 'test message'
+          echo '[{"subwayId":"1001","subwayNm":"1호선","statnNm":"서울","trainNo":"0060"}]' |
+            docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh \
+              --bootstrap-server kafka:29092 --topic api-topic
+          timeout 60 node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { once } from 'node:events';
+          import { appendFileSync } from 'node:fs';
+          const [file, db, sensor] = await Promise.all(['file', 'db', 'sensor'].map(async route => {
+            const socket = new WebSocket(`ws://127.0.0.1:9002/ws/${route}`);
+            await once(socket, 'open');
+            return socket;
+          }));
+          const frames = [];
+          const received = new Promise(resolve => file.onmessage = ({data}) => {
+            const frame = JSON.parse(data);
+            assert.equal(frame.category, 'file_line');
+            frames.push(frame.lineData.split('\n'));
+            if (frames.length === 2) resolve();
+          });
+          const history = once(db, 'message');
+          const reading = once(sensor, 'message');
+          const lines = Array.from({length: 11}, (_, i) => `서울,${i + 1}`);
+          appendFileSync(process.env.LINE_FILE_PATH, `${lines.join('\n')}\n`);
+          const response = await fetch('http://127.0.0.1:9001/sample/list');
+          assert.equal(response.status, 200);
+          const page = await response.text();
+          const sample = JSON.parse((await history)[0].data);
+          assert.equal(sample.category, 'list');
+          assert.equal(sample.methodName, 'findAll');
+          assert.equal(sample.contentList.length, 8);
+          for (const row of sample.contentList) assert.ok(page.includes(row.sampleId));
+          console.log('R2DBC -> Kafka -> WebSocket: 8 IDs match HTTP');
+          const values = {temp: 23.5, humidity: 45};
+          const auth = Buffer.from(`guest:${process.env.RABBITMQ_PASSWORD}`).toString('base64');
+          const published = await fetch('http://127.0.0.1:15672/api/exchanges/egov/sensor/publish', {
+            method: 'POST', headers: {Authorization: `Basic ${auth}`, 'Content-Type': 'application/json'},
+            body: JSON.stringify({properties: {}, routing_key: 'q_temp_humi', payload_encoding: 'string',
+              payload: JSON.stringify(values)})
+          });
+          assert.equal((await published.json()).routed, true);
+          assert.deepEqual(JSON.parse((await reading)[0].data), values);
+          console.log('RabbitMQ -> WebSocket: sensor values match');
+          await received;
+          assert.deepEqual(frames, [lines.slice(0, 10), lines.slice(10)]);
+          console.log('File -> Kafka -> WebSocket: 10 + 1 ordered UTF-8 lines');
+          for (const socket of [file, db, sensor]) socket.close();
+          JS
+          docker exec -e MONGODB_URI my-mongodb mongosh --quiet --nodb --eval '
+            const collection = connect(process.env.MONGODB_URI).realtimePosition;
+            const stored = collection.find({trainNo: "0060", subwayNm: "1호선", statnNm: "서울"}).toArray();
+            if (stored.length !== 1 || !(stored[0].receivedTimeStamp > 0)) quit(1);
+            print("Kafka -> MongoDB: 1 timestamped train record");
+          '
+      - name: Report application failure types
+        if: failure()
+        run: |
+          for f in subscriber.log basic.log publisher.log; do
+            if test -f "$f"; then
+              grep -Eo '[[:alnum:]_.]+(Error|Exception)|[[:alnum:]]+-topic-[0-9]+|Started Egov[[:alnum:]]+' "$f" | sort | uniq -c
+            fi
+          done
