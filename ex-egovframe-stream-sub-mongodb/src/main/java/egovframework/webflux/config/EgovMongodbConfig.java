@@ -18,10 +18,10 @@ import com.mongodb.reactivestreams.client.MongoClients;
 @EnableReactiveMongoRepositories(basePackages={"egovframework.webflux.repository"})
 public class EgovMongodbConfig extends AbstractReactiveMongoConfiguration {
 
-    @Value("${spring.data.mongodb.database}")
+    @Value("${spring.mongodb.database}")
     private String database;
 
-    @Value("${spring.data.mongodb.uri}")
+    @Value("${spring.mongodb.uri}")
     private String url;
 
     @Override

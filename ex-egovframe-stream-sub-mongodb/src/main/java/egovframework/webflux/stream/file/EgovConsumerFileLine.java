@@ -7,8 +7,8 @@ import java.util.function.Consumer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,6 +23,7 @@ import reactor.core.publisher.Sinks;
 public class EgovConsumerFileLine {
 
     private final Sinks.Many<String> sinkFile;
+    private final ObjectMapper objectMapper;
 
     @Bean
     public Consumer<String> fileLine() {
@@ -35,8 +36,8 @@ public class EgovConsumerFileLine {
 
             String result = "{\"category\":\"\"}";
             try {
-                result = new ObjectMapper().writeValueAsString(fileStreamLineMap);
-            } catch (JsonProcessingException e) {
+                result = objectMapper.writeValueAsString(fileStreamLineMap);
+            } catch (JacksonException e) {
                 log.error(e.getMessage());
             }
             log.debug("websocket send file info : {}", result);

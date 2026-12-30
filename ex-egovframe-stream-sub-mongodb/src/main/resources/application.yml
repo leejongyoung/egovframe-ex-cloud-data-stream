@@ -3,10 +3,9 @@ server:
   port: ${SERVER_PORT:9002}
 
 spring:
-  data:
-    mongodb:
-      database: ${MONGODB_DATABASE:com}
-      uri: ${MONGODB_URI:mongodb://com:com01@localhost:27017/com}
+  mongodb:
+    database: ${MONGODB_DATABASE:com}
+    uri: ${MONGODB_URI:mongodb://com:com01@localhost:27017/com}
 
   rabbitmq:
     host: ${RABBITMQ_HOST:192.168.100.60}

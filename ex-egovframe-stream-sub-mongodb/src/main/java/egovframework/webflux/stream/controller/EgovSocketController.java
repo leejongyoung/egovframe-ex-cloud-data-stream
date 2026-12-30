@@ -7,8 +7,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 import egovframework.webflux.annotation.EgovController;
 import egovframework.webflux.stream.dto.EgovTempHumiDTO;
@@ -25,6 +25,7 @@ import reactor.core.publisher.Sinks;
 public class EgovSocketController {
 
     private final Sinks.Many<String> sink;
+    private final ObjectMapper mapper;
 
     @Value("${egov.websocket.host}")
     private String websocketHost;
@@ -66,11 +67,10 @@ public class EgovSocketController {
     public ResultVO pingSensor(EgovTempHumiDTO tempHumiVO) {
     	
     	ResultVO result = new ResultVO();
-    	ObjectMapper mapper = new ObjectMapper();
     	String resultJson = "{}";
     	try {
 			resultJson = mapper.writeValueAsString(tempHumiVO);
-		} catch (JsonProcessingException e) {
+		} catch (JacksonException e) {
 			log.error(e.getMessage());
 		}
     	log.info("===>>> {}", resultJson);

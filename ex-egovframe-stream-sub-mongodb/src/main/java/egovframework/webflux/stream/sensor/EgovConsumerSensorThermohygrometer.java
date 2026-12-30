@@ -5,7 +5,8 @@ import java.util.function.Consumer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 import egovframework.webflux.stream.dto.EgovTempHumiDTO;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +22,7 @@ import reactor.core.publisher.Sinks;
 public class EgovConsumerSensorThermohygrometer {
 
     private final Sinks.Many<String> sink;
+    private final ObjectMapper objectMapper;
 
     @Bean
     public Consumer<String> sensorThermo() {
@@ -29,8 +31,8 @@ public class EgovConsumerSensorThermohygrometer {
 
             EgovTempHumiDTO tempHumiVO = new EgovTempHumiDTO();
             try {
-                tempHumiVO = new ObjectMapper().readValue(payload, EgovTempHumiDTO.class);
-            } catch (Exception e) {
+                tempHumiVO = objectMapper.readValue(payload, EgovTempHumiDTO.class);
+            } catch (JacksonException e) {
                 log.debug(e.getMessage());
             }
 

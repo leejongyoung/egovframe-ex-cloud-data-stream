@@ -21,7 +21,8 @@ public class EgovframeWebfluxMongodbApplication {
     @Bean
     public CommandLineRunner init(RealtimePositionRepository realtimePositionRepository) {
         return args -> {
-        	realtimePositionRepository.deleteAll().doOnSuccess(result -> System.out.println("RealtimePosition Table Delete Ok!")).subscribe();
+            realtimePositionRepository.deleteAll()
+                    .doOnSuccess(result -> System.out.println("RealtimePosition Table Delete Ok!")).block();
         };
     }
 

@@ -25,14 +25,11 @@ public class EgovframeWebfluxR2dbcApplication {
     @Bean
     public CommandLineRunner init(IdsRepository idsRepository, SampleRepository sampleRepository) {
         return args -> {
-            idsRepository.deleteAll().doOnSuccess(result -> System.out.println("Ids Table Delete Ok!")).subscribe();
+            idsRepository.deleteAll().doOnSuccess(result -> System.out.println("Ids Table Delete Ok!")).block();
+            sampleRepository.deleteAll().doOnSuccess(result -> System.out.println("Sample Table Delete Ok!")).block();
 
-            sampleRepository.deleteAll().doOnSuccess(result -> System.out.println("Sample Table Delete Ok!")).subscribe();
-
-            Flux.just(
-                    new Ids(null, "sample",8)
-            ).flatMap(idsRepository::save)
-            .thenMany(idsRepository.findAll()).subscribe(System.out::println);
+            idsRepository.save(new Ids(null, "sample", 8))
+                    .thenMany(idsRepository.findAll()).doOnNext(System.out::println).blockLast();
 
             Flux.just(
                     new Sample(null, "SAMPLE-00001","Runtime Environment","Foundation Layer","Y","eGov"),
@@ -45,7 +42,7 @@ public class EgovframeWebfluxR2dbcApplication {
                     new Sample(null, "SAMPLE-00008","Development Environment","Test Tool","Y","eGov")
             )
             .flatMap(sampleRepository::save)
-            .thenMany(sampleRepository.findAll()).subscribe(System.out::println);
+            .thenMany(sampleRepository.findAll()).doOnNext(System.out::println).blockLast();
         };
     }
 

@@ -1,7 +1,7 @@
 # 전자정부 표준프레임워크 실행환경 - 클라우드 데이터 스트림 예제
 
 [![eGovFrame](https://img.shields.io/badge/eGovFrame-5.1.0-134F8C?labelColor=white&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNzMuMjgyIDE3My4yODIiPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0xNzMuMjgyIDg2LjY1YzAgNDcuODQ0LTM4Ljc5NCA4Ni42MzItODYuNjQ2IDg2LjYzMkMzOC43OTkgMTczLjI4MiAwIDEzNC40OTQgMCA4Ni42NSAwIDM4Ljc4OCAzOC43OTkgMCA4Ni42MzYgMGM0Ny44NTIgMCA4Ni42NDYgMzguNzg4IDg2LjY0NiA4Ni42NSIvPjxwYXRoIGZpbGw9IiMwMDM3NjQiIGQ9Ik0xMjcuMzg5IDgwLjU5OGMtMTMuNzkxLTkuMzY1LTMxLjQzOS01LjU0Mi00MC43MTcgOC41MzMtNy43MiAxMS43NjctMTkuNDA1IDEzLjIzNS0yMy45MDYgMTMuMjM1LTE0Ljc1MSAwLTI0LjgyNC0xMC4zNjctMjcuODE4LTIxLjA5NWgtLjAxYy0uMDM5LS4xMDgtLjA1OS0uMi0uMDktLjMwNy0uMDI1LS4xMi0uMDU2LS4yMzMtLjA4OS0uMzY2LTEuMTc3LTQuNDY3LTEuNDY3LTYuNjA5LTEuNDY3LTExLjM2OCAwLTI1LjY1IDI2LjMyMS01NC4yMTMgNjQuMjE1LTU0LjIxMyAzOC44MjkgMCA2MS4wNSAyOS41NDUgNjYuNzggNDUuOTc5LS4xMDctLjI5NS0uMjA5LS41ODEtLjI5MS0uODc3LTExLjAxNS0zMi4xMjUtNDEuNDc0LTU1LjIxNi03Ny4zNTctNTUuMjE2LTQ1LjEzIDAtODEuNzI5IDM2LjU5LTgxLjcyOSA4MS43MzkgMCA0MC4zNTEgMjkuMTA4IDc0Ljg5MSA2OS40NzkgNzQuODkxIDMyLjE5NyAwIDUzLjg0Mi0xOC4wNTIgNjMuNzU3LTQyLjkzIDUuNDUtMTMuNjE0IDEuNTk1LTI5LjYwNS0xMC43NTctMzguMDA1Ii8%2BPHBhdGggZmlsbD0iI2U0MDMyZSIgZD0iTTE2NC43ODggNjIuNTg5Yy00Ljc3Ny0xNi4wMjYtMjcuMTUzLTQ3LjU3MS02Ny4yODItNDcuNTcxLTM3Ljg5NCAwLTY0LjIxNCAyOC41NjMtNjQuMjE0IDU0LjIxMiAwIDQuNzU5LjI5IDYuOTAxIDEuNDY2IDExLjM2OC0uNDg5LTEuOTUxLS43NC0zLjkwOC0uNzQtNS44MjMgMC0yNi43MjEgMjYuNzQxLTQ1LjIyNyA1NC4yNDgtNDUuMjI3IDM3LjIxOCAwIDY3LjM4OCAzMC4xNzQgNjcuMzg4IDY3LjM5IDAgMjkuMTczLTE2Ljc4NSA1NC40MzctNDEuMTc5IDY2LjU2NXYuMDIzYzMxLjQ1NS0xMS4zOTEgNTMuOTA4LTQxLjUxMiA1My45MDgtNzYuODg0IDAtOC4zNzgtMS4xMjctMTUuNzU5LTMuNTk1LTI0LjA1MyIvPjwvc3ZnPg%3D%3D)](https://www.egovframe.go.kr)
-[![Spring Cloud Stream](https://img.shields.io/badge/Spring%20Cloud%20Stream-4.3.3-6DB33F?logo=spring&logoColor=white)](https://spring.io/projects/spring-cloud-stream)
+[![Spring Cloud Stream](https://img.shields.io/badge/Spring%20Cloud%20Stream-5.1.1-6DB33F?logo=spring&logoColor=white)](https://spring.io/projects/spring-cloud-stream)
 [![Apache Kafka](https://img.shields.io/badge/Apache%20Kafka-4.0.1-231F20?logo=apachekafka&logoColor=white)](https://kafka.apache.org/)
 [![RabbitMQ](https://img.shields.io/badge/RabbitMQ-3.13.8-FF6600?logo=rabbitmq&logoColor=white)](https://www.rabbitmq.com/)
 [![MongoDB](https://img.shields.io/badge/MongoDB-8.0.18-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
@@ -272,7 +272,7 @@ networks:
     external: true
 ```
 
-### 4. Spring Cloud Function Definition 속성 경로 (Spring Cloud Stream 4.x)
+### 4. Spring Cloud Function Definition 속성 경로 (Spring Cloud Stream 5.x)
 
 **변경 전 (Spring Cloud Stream 3.x에서 허용):**
 ```yaml
@@ -283,7 +283,7 @@ spring:
         definition: basicProducer   # spring.cloud.stream.function.definition
 ```
 
-**변경 후 (Spring Cloud Stream 4.x에서 필수):**
+**변경 후 (Spring Cloud Stream 4.x 이상):**
 ```yaml
 spring:
   cloud:
@@ -344,9 +344,9 @@ spring:
               fixed-delay: 5000  # 바인딩별 주기(ms)
 ```
 
-### OpenFeign 설정 (Spring Cloud OpenFeign 4.x)
+### OpenFeign 설정 (Spring Cloud OpenFeign 5.x)
 
-`feign.client.config.*` 는 4.x 에서 인식되지 않으므로 `spring.cloud.openfeign.client.config.*` 를 사용한다.
+`feign.client.config.*` 대신 `spring.cloud.openfeign.client.config.*`를 사용합니다.
 
 ```yaml
 spring:
@@ -368,11 +368,17 @@ spring:
 
 ## 애플리케이션 빌드 및 기동
 
-각 모듈 디렉터리에서 실행한다.
+Kafka, RabbitMQ, MongoDB를 준비한 뒤 각 모듈 디렉터리에서 실행합니다. 구독 앱은 기동 시 MongoDB의 열차 위치 데이터를 비우므로 테스트 전용 데이터베이스를 사용해 주세요.
 
 ```bash
-mvn clean package -DskipTests
+mvn clean verify
 mvn spring-boot:run
+```
+
+기본값은 Spring Boot 4.2.1입니다. 4.1.4를 선택하려면 각 명령에 `-Dspring-boot.version=4.1.4`를 추가합니다. 세 모듈을 한 번에 검사할 때는 저장소 루트에서 다음 명령을 사용합니다. 외부 열차 API의 첫 호출만 늦추고 Kafka 바인딩은 시작합니다.
+
+```bash
+mvn -B -ntp -DfailIfNoTests=true -Dspring.cloud.stream.bindings.trainApiProducer-out-0.producer.poller.initial-delay=1h clean verify
 ```
 
 | 모듈 | 포트 | 주요 URL |
@@ -385,28 +391,26 @@ mvn spring-boot:run
 
 ## 버전 호환성
 
-### 표준프레임워크 5.1.0 구성 버전
+### Spring Boot 4 실험 구성
 
-| 구성 요소 | 버전 |
-|-----------|------|
-| egovframe-boot-starter-parent | 5.1.0 |
-| Spring Boot | 3.5.16 |
-| Spring Framework | 6.2.19 (egov 빌드) |
-| Spring Cloud | 2025.0.3 |
-| Spring Cloud Stream / OpenFeign | 4.3.3 |
-| Spring for Apache Kafka / kafka-clients | 3.3.16 / 3.9.2 |
-| Spring AMQP | 3.2.12 |
-| MongoDB Reactive Streams Driver | 5.13.0 |
-| springdoc-openapi | 2.8.17 |
-| Lombok | 1.18.48 |
+표준프레임워크 5.1.0 예제의 부모 POM 대신 Maven Central의 Spring Boot·Spring Cloud BOM을 사용합니다. 표준프레임워크 5.1.0의 공식 지원 조합은 아닙니다. JDK 17·21·25에서 Java 17을 대상으로 컴파일합니다.
 
-부모 POM 이 버전을 관리하므로 각 모듈에서는 springdoc, Lombok annotationProcessor 버전을 별도로 선언하지 않는다.
+| 구성 요소 | 기본 | 비교 |
+|-----------|------|------|
+| Spring Boot | 4.2.1 | 4.1.4 |
+| Spring Framework | 7.1.1 | 7.0.12 |
+| Spring Cloud | 2026.0.1 | 2025.1.6 |
+| Spring Cloud Stream / OpenFeign | 5.1.1 / 5.1.1 | 5.0.6 / 5.0.4 |
+| Spring for Apache Kafka / kafka-clients | 4.2.1 / 4.4.0 | 4.1.4 / 4.2.2 |
+| Spring AMQP | 4.2.1 | 4.1.4 |
+| MongoDB Reactive Streams Driver | 5.13.0 | 5.8.1 |
+| springdoc-openapi | 3.3.1 | 3.1.1 |
+| Lombok | 1.18.48 | 1.18.48 |
 
 ### Kafka 클라이언트 ↔ 브로커
 
-- **클라이언트**: kafka-clients 3.9.2 (Spring Boot 3.5.16 관리 버전)
+- **클라이언트**: 선택한 Spring Boot에 맞춰 위 표의 버전을 사용합니다.
 - **브로커**: Apache Kafka 4.0.1
-- **호환성**: 정상 동작 (Kafka는 하위 호환성 우수)
 - **텔레메트리 경고**: `enable.metrics.push: false`로 해결
 
 ### OpenSearch ↔ Logstash
@@ -441,8 +445,7 @@ environment:
 ## 개발 환경
 
 ### 필수 요구사항
-- 표준프레임워크 v5.1.0 (Spring Boot 3.5.16)
-- Spring Cloud 2025.0.3 (Spring Cloud Stream v4.3.3)
+- Spring Boot 4.2.1 / Spring Cloud 2026.0.1 또는 Spring Boot 4.1.4 / Spring Cloud 2025.1.6
 - Docker Desktop 4.37.1+ (운영 기반으로 대체 가능)
 - Java 17+
 - Maven 3.9+
